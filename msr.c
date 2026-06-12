@@ -70,7 +70,11 @@ int msr_reg_write(int cpu, unsigned int reg_offset, uint64_t value)
 
 	if (fd >= 0) {
 		if (pwrite(fd, &value, sizeof(uint64_t), reg_offset) == sizeof(uint64_t)) {
-			pread(fd, &temp, sizeof(uint64_t), reg_offset);
+			if (pread(fd, &temp, sizeof(uint64_t), reg_offset) != sizeof(uint64_t)) {
+				printf("Cannot read back MSR 0x%x\n", reg_offset);
+				status = -1;
+				goto exit;
+			}
 			if (temp != value) {
 				printf("Cannot set 0x%" PRIu64 " to MSR 0x%x\n", value, reg_offset);
 				status = -1;
